@@ -1,0 +1,93 @@
+Metadata-Version: 2.4
+Name: agentic-protocol-cli
+Version: 0.1.0
+Summary: Agentic CLI using MCP-style tooling, A2A communication, and Ollama integration
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: requests>=2.32.0
+
+# Agentic Protocol CLI
+
+A CLI-based personalized AI agent that uses:
+
+- MCP-style tooling boundaries for tool execution
+- A2A protocol for communication between logical agent roles
+- Ollama for local LLM drafting and review assistance
+- Human approval gate before creating GitHub Issues/PRs
+
+## Required Patterns Implemented
+
+- Planning: `PlannerAgent` produces action plan and decision
+- Tool Use: all git/file/GitHub actions go through `MCPTooling` and `GitHubClient`
+- Reflection: `GatekeeperAgent` produces reflection verdict artifacts (`PASS` or `FAIL`)
+- Multi-agent: Reviewer, Planner, Writer, Gatekeeper roles with A2A messages
+
+## Install
+
+```bash
+pip install -e .
+```
+
+## Environment
+
+```bash
+export GITHUB_TOKEN=ghp_xxx
+export GITHUB_REPOSITORY=owner/repo
+export OLLAMA_BASE_URL=http://localhost:11434
+export OLLAMA_MODEL=llama3.2
+```
+
+Notes:
+
+- `GITHUB_REPOSITORY` is required for `improve` and `approve --yes`.
+- `GITHUB_TOKEN` is required for create operations (`approve --yes`).
+- `GITHUB_TOKEN` is optional for read-only improve operations on public repos.
+
+## Commands
+
+Review changes:
+
+```bash
+agent review --base main
+agent review --range HEAD~3..HEAD
+```
+
+Draft issue/PR:
+
+```bash
+agent draft issue --instruction "Create an issue for missing input validation in login API"
+agent draft pr --instruction "Create a PR to refactor duplicated pricing logic"
+agent draft issue --from-review
+agent draft pr --from-review
+```
+
+Approve or reject pending draft:
+
+```bash
+agent approve --yes
+agent approve --no
+```
+
+Improve existing issue/PR:
+
+```bash
+agent improve issue --number 42
+agent improve pr --number 17
+```
+
+## Quick Preflight
+
+```bash
+git fetch --all --prune
+agent review --base main
+agent draft issue --instruction "Create an issue for missing input validation in login API"
+agent approve --no
+```
+
+## Artifacts
+
+Runtime artifacts are written under `.agentic/`:
+
+- `.agentic/last_review.json`
+- `.agentic/pending_draft.json`
+- `.agentic/reflections/*.json`
