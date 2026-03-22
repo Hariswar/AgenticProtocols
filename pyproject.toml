@@ -1,7 +1,7 @@
 [project]
 name = "agentic-protocol-cli"
 version = "0.1.0"
-description = "Agentic CLI using MCP-style tooling, A2A communication, and Ollama integration"
+description = "Agentic CLI using MCP-style tooling, A2A communication"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
